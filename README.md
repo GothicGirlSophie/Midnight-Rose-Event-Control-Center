@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/EventSub-WebSocket-A13EC3?style=for-the-badge&logo=twitch&logoColor=white" alt="EventSub">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-BD4C8C?style=for-the-badge" alt="MIT License"></a>
   <br>
-  <img src="https://img.shields.io/badge/Version-0.4.0--alpha-C03893?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.5.2--alpha-C03893?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/Status-Alpha-8957E5?style=for-the-badge" alt="Alpha Status">
 </p>
 
@@ -23,7 +23,7 @@
 
 A Gothic-themed desktop control center for Twitch events, featuring OBS integration, EventSub, live audio monitoring, widget management and event statistics.
 
-**Version:** `0.4.0-alpha` · **Platform:** Windows · **Language:** Python / PySide6
+**Version:** `0.5.2-alpha` · **Platform:** Windows · **Language:** Python / PySide6
 
 > Development alpha: built for GothicGirlSophie's Midnight Rose — 24 Hours of Darkness — New Year's Eve event. This repository contains the desktop application source, not a standalone distribution of the stream overlays, private graphics or event files.
 
@@ -38,9 +38,10 @@ A Gothic-themed desktop control center for Twitch events, featuring OBS integrat
 | Twitch | Device Code OAuth for a public client, optional OS keyring storage, channel details, follower and viewer metrics |
 | EventSub | Follower notifications with deduplication and reconnect handling |
 | Event statistics | Local collection sessions, net follower change, session archive |
+| Event Control | Persistent 24-hour event clock, fixed CET timeline, guarded automatic scene transitions and offline timeline simulation |
 | Overlay sync | Explicit opt-in JSON synchronization for compatible Goals and Final Midnight Stats widgets |
 
-Other navigation pages, the 24-hour event timeline and scheduled scene automation are still in development. Subscriber event tracking is not implemented. Subscriber totals require an eligible channel and authorization.
+Other navigation pages and a fully configurable event schedule are still in development. Subscriber event tracking is not implemented. Subscriber totals require an eligible channel and authorization.
 
 ## Installation (development)
 
@@ -77,7 +78,17 @@ These separate widget servers and visual assets are not included. Missing widget
 
 ### OBS integration
 
-Enable the OBS WebSocket server at `127.0.0.1:4455` and keep authentication enabled. Enter the password in the app, never in the repository. The alpha permits write actions only in the expected event scene collection (`Midnight Rose | Silvester 2026`). Output and scene changes require deliberate controls.
+Enable the OBS WebSocket server at `127.0.0.1:4455` and keep authentication enabled. Enter the password in the app, never in the repository. The alpha permits write actions only in the expected event scene collection (`Midnight Rose | Silvester 2026`). Output changes require deliberate controls; scene changes may also follow explicitly authorized Event Control automation.
+
+### Event Control (Silvester 2026)
+
+The built-in schedule is fixed to 31 December 2026 12:00 CET through 1 January 2027 12:00 CET, including Sleep Sanctuary 02:00–09:00. Other segments are a proposed schedule. Check scene assignments against the actual OBS collection before starting. Start is available only within the event window and activates scene automation after confirmation. A late start does not move the scheduled end.
+
+Manual scene switches from Event Control pause automation. Changes directly in OBS are not immediately overridden: automation applies at phase transitions. Resume requires confirmation and applies the current phase. Restart, loss of OBS connection, missing scenes and detected clock/time gaps disarm automation. The elapsed clock persists independently in ignored `data/event_state.json`. Ending the event does not stop the OBS broadcast. Automated scene changes can expose active cameras and microphones; verify both sleep and awakening scenes and arrange moderation before using this feature. No automatic changes to inputs, recording or streaming, no automatic countdown/fireworks trigger, and no automatic Twitch statistics collection.
+
+The Global Event Test Mode synchronizes a scrub-able and playable preview clock with the timer, goals, statistics, countdown and fireworks. The offline-only test can optionally switch OBS scenes; the app blocks its own stream/record start actions during preview. Do not start a broadcast directly in OBS while testing. A detected connection loss or active output ends the test; preview heartbeat expires after four seconds. Test values are written only to separate widget state files, never to live statistics or the production event state. Transient file sharing violations are retried; JSON responses are buffered before transmission so the Widget and Stats servers release file handles early. A continuing synchronization failure stops preview safely rather than silently using stale data.
+
+Install the compatible widget updates through Event Control (automatic backup of six existing files). Existing widget URLs remain unchanged. The countdown and fireworks use the fixed New Year midnight rather than the old independent countdown dock. The widget servers are still required. Other private assets and widget servers are not bundled.
 
 ### Twitch integration
 
@@ -101,13 +112,13 @@ The overlay synchronization assumes a compatible local Goals JSON file and Final
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The suite covers HTTP widget routing, OBS protocol and audio sample conversions, Twitch statistic deduplication and synchronization of known JSON fields. Actual OBS/Twitch sessions require local testing and valid credentials.
+The suite covers HTTP widget routing, OBS protocol and audio sample conversions, Twitch statistic deduplication and synchronization of known JSON fields. Event clock and schedule boundary tests are also included. Actual OBS/Twitch sessions require local testing and valid credentials.
 
 ## Roadmap
 
-- Configurable event schedule and persistent 24-hour timer
-- Manual/optional scheduled scene control and emergency override
-- Sleep Sanctuary and The Awakening event transitions
+- Editable schedules and reusable event dates
+- Expanded dry-run automation and OBS integration tests
+- Optional countdown, statistics and audio automation
 - Configurable broadcaster and scene collection
 - Standalone documentation and example widget bundle
 - Additional Twitch statistics and community tools

@@ -1,0 +1,10 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><style>body{margin:0;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;visibility:hidden}small{position:fixed;top:8px;right:10px;color:#ffe397;font:11px Arial}</style></head><body><canvas></canvas><small></small><script>window.phase=0;</script><script src="effects.js"></script><script>
+const TARGET=Date.parse("2027-01-01T00:00:00+01:00");let s=null;
+async function sync(){try{const r=await fetch("midnight_rose_event_state.json",{cache:"no-store",signal:AbortSignal.timeout(1500)});if(!r.ok)throw Error();s=await r.json()}catch{s=null}finally{setTimeout(sync,500)}}
+function render(){const age=Date.now()/1000-(s?.generated_at??0),preview=s?.preview?.enabled===true&&age>=-1&&age<4;
+const t=preview?Date.parse(s.preview.time):Date.now();
+window.phase=t>=TARGET&&t<TARGET+300000?2:0;
+document.querySelector("canvas").style.visibility=window.phase===2?"visible":"hidden";
+document.querySelector("small").textContent=preview?"TEST MODE":"";
+}sync();render();setInterval(render,250);
+</script></body></html>

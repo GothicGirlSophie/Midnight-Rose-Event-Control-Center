@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight Rose Event Timer</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:transparent;color:#ffe2f5}
+body{display:grid;place-items:center;font-family:Georgia,serif;text-align:center}
+main{width:96%;padding:5px}
+.label{font:700 clamp(10px,2.7vw,17px) Arial,sans-serif;letter-spacing:3px;color:#e8add5}
+#clock{font-size:clamp(28px,10vw,70px);font-weight:bold;font-variant-numeric:tabular-nums;text-shadow:0 0 16px #cf308e}
+#phase{font:600 clamp(13px,3vw,20px) Arial,sans-serif;color:#f7d1ef}
+.bar{margin:8px auto;width:85%;height:6px;border-radius:8px;background:#421d49;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#8425be,#ff66c0)}
+</style></head>
+<body><main><div class="label">EVENT LAUFZEIT</div><div id="clock">--:--:--</div><div class="bar"><div id="fill"></div></div><div id="phase">Warte auf Eventstatus</div></main>
+<script>
+let state=null,last=0;
+async function load(){
+  try{
+    const r=await fetch("controlcenter_state.json",{cache:"no-store"});
+    if(!r.ok)throw Error();
+    const d=await r.json();
+    if(!["idle","running","stopped","completed"].includes(d.status)||!Number.isFinite(Date.parse(d.start))||!Array.isArray(d.phases))throw Error();
+    state=d;last=Date.now();
+  }catch{}
+}
+function render(){
+  const clock=document.querySelector("#clock"),phase=document.querySelector("#phase"),fill=document.querySelector("#fill");
+  if(!state||Date.now()-last>10000){clock.textContent="--:--:--";phase.textContent="Eventstatus nicht erreichbar";fill.style.width="0";return}
+  let s=state.status==="idle"?0:Math.floor(((state.status==="running"?Date.now():Date.parse(state.stopped_at))-Date.parse(state.start))/1000);
+  s=Math.max(0,Math.min(86400,s));
+  clock.textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":");
+  fill.style.width=(s/864)+"%";
+  const current=[...state.phases].reverse().find(p=>s>=p.minute*60);
+  phase.textContent=state.status==="idle"?"Event startet um 12:00":s>=86400?"Event abgeschlossen":state.status==="stopped"?"Event beendet":current?.title||"";
+}
+load();setInterval(load,2000);render();setInterval(render,250);
+</script></body></html>

@@ -1,7 +1,7 @@
 from pathlib import Path
 
 APP_NAME = "Midnight Rose Event Control Center"
-APP_VERSION = "0.4.0-alpha"
+APP_VERSION = "0.5.2-alpha"
 APP_AUTHOR = "GothicGirlSophie"
 
 EVENT_NAME = "24 Hours of Darkness"

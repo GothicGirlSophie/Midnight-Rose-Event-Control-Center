@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><title>Midnight Rose - Event Timer</title>
+<style>
+*{box-sizing:border-box}html,body{width:420px;height:140px;margin:0;overflow:hidden;background:transparent}
+.timer-panel{position:relative;width:100%;height:100%;padding:8px 18px;background:linear-gradient(145deg,rgba(20,5,25,.94),rgba(42,8,36,.94));border:2px solid #b43a8e;border-radius:14px;box-shadow:inset 0 0 18px #68164e,0 0 12px #a0208055;text-align:center;font-family:Georgia,serif}
+.label{color:#e7a9d8;font-size:13px;letter-spacing:4px;text-transform:uppercase}
+#timer{color:#ffe2f6;font-size:48px;line-height:1.15;font-weight:bold;font-variant-numeric:tabular-nums;letter-spacing:3px;text-shadow:0 0 8px #ff69b4,0 0 18px #d00085;animation:glow 4s ease-in-out infinite}
+.progress-track{width:100%;height:7px;margin-top:5px;overflow:hidden;border-radius:10px;background:#35152e}
+#progress{width:0%;height:100%;background:linear-gradient(90deg,#7928ca,#e0009a,#ff85ce);border-radius:10px;transition:width .5s linear}
+.details{display:flex;justify-content:space-between;margin-top:7px;font:11px Arial,sans-serif;color:#e4b2da}
+#phase{margin-top:5px;color:#ff9fda;font-size:12px;letter-spacing:2px}
+#test-badge{display:none;position:absolute;top:5px;right:7px;color:#ffc96b;font:9px Arial,sans-serif}
+@keyframes glow{0%,100%{text-shadow:0 0 8px #ff69b4,0 0 18px #d00085}50%{text-shadow:0 0 12px #ff9bd1,0 0 25px #ff009d}}
+</style></head>
+<body><div class="timer-panel"><div id="test-badge">TEST MODE</div><div class="label" id="label">Event Laufzeit</div><div id="timer">00:00:00</div><div class="progress-track"><div id="progress"></div></div><div class="details"><span id="percent">0.0 %</span><span>24 HOURS OF DARKNESS</span></div><div id="phase">EVENT STARTET BALD</div></div>
+<script>
+"use strict";
+let state=null;
+async function sync(){try{const r=await fetch("midnight_rose_event_state.json",{cache:"no-store",signal:AbortSignal.timeout(1500)});if(!r.ok)throw Error();state=await r.json()}catch{state=null}finally{setTimeout(sync,500)}}
+const get=id=>document.getElementById(id);
+const fmt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");
+function render(){
+ const age=Date.now()/1000-(state?.generated_at??0);
+ const preview=state?.preview?.enabled===true&&age>=-1&&age<4;
+ const e=state?.event;
+ let elapsed=0,phase="EVENT STARTET BALD";
+ if(preview)elapsed=state.preview.elapsed;
+ else if(e?.status==="running")elapsed=Math.floor((Date.now()-Date.parse(e.start))/1000);
+ else if(e?.status==="completed"||e?.status==="stopped")elapsed=Math.floor((Date.parse(e.stopped_at)-Date.parse(e.start))/1000);
+ if(!Number.isFinite(elapsed))elapsed=0;
+ elapsed=Math.max(0,Math.min(86400,elapsed));
+ if(!e)phase="EVENTSTATUS OFFLINE";
+ else if(elapsed>=86400)phase="EVENT ABGESCHLOSSEN";
+ else if(!preview&&e.status==="stopped")phase="EVENT BEENDET";
+ else if(preview||e.status==="running")phase=([...e.phases].reverse().find(p=>elapsed>=p.minute*60)?.title??"").toUpperCase();
+ get("test-badge").style.display=preview?"block":"none";
+ get("timer").textContent=fmt(elapsed);get("progress").style.width=(elapsed/864)+"%";get("percent").textContent=(elapsed/864).toFixed(1)+" %";get("phase").textContent=phase;
+}
+sync();render();setInterval(render,200);
+</script></body></html>

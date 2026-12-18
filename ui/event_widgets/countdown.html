@@ -1,0 +1,16 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:transparent;color:#ffd2eb;font-family:Georgia;text-align:center;overflow:hidden}main{height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;text-shadow:0 0 15px #f34b9d}header{font-size:18px;letter-spacing:5px}#digits{font-size:clamp(35px,10vw,76px);font-weight:bold;font-variant-numeric:tabular-nums;margin:8px 0;animation:pulse 1s infinite alternate}footer{font-size:18px;letter-spacing:2px}#test{position:absolute;right:10px;top:8px;color:#ffe397;font:11px Arial}canvas{position:fixed;inset:0;pointer-events:none}.urgent #digits{color:white;animation:pulse .35s infinite alternate}.final #digits{font-size:clamp(55px,15vw,110px)}.celebrate #digits{font-size:clamp(30px,7vw,55px)}@keyframes pulse{to{text-shadow:0 0 28px #ff42b2,0 0 8px white;transform:scale(1.025)}}
+</style></head><body><canvas id="fx"></canvas><main><span id="test"></span><header>✦ MIDNIGHT ROSE ✦</header><div id="digits">--:--:--</div><footer id="label">STUNDEN · MINUTEN · SEKUNDEN</footer></main><script>window.phase=0;</script><script src="effects.js"></script><script>
+const TARGET=Date.parse("2027-01-01T00:00:00+01:00");
+let s=null;async function sync(){try{const r=await fetch("midnight_rose_event_state.json",{cache:"no-store",signal:AbortSignal.timeout(1500)});if(!r.ok)throw Error();s=await r.json()}catch{s=null}finally{setTimeout(sync,500)}}
+function render(){
+const age=Date.now()/1000-(s?.generated_at??0), preview=s?.preview?.enabled===true&&age>=-1&&age<4;
+const t=preview?Date.parse(s.preview.time):Date.now(), n=Math.max(0,Math.ceil((TARGET-t)/1000));
+document.body.className=n===0?"celebrate":n<=10?"urgent final":n<=60?"urgent":"";
+document.querySelector("#test").textContent=preview?"TEST MODE":"";
+document.querySelector("#digits").textContent=n===0?"HAPPY NEW YEAR 2027":n<=10?String(n):[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,"0")).join(":");
+document.querySelector("#label").textContent=n===0?"✦ Willkommen im neuen Jahr ✦":n<=10?"DAS SCHICKSAL ERWACHT":"STUNDEN · MINUTEN · SEKUNDEN";
+window.phase=n===0&&t<TARGET+300000?2:n>0&&n<=60?1:0;
+}
+sync();render();setInterval(render,100);
+</script></body></html>

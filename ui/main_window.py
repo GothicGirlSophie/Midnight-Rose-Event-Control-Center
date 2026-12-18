@@ -31,6 +31,9 @@ from services.obs_manager import OBSManager
 from ui.obs_page import OBSPage
 from services.twitch_manager import TwitchManager
 from ui.twitch_page import TwitchPage
+from services.event_manager import EventManager
+from ui.event_page import EventPage
+from core.event_core import format_duration, PHASES
 
 
 class MainWindow(QMainWindow):
@@ -46,12 +49,15 @@ class MainWindow(QMainWindow):
         self.servers = ServerManager(self)
         self.obs = OBSManager(self)
         self.twitch = TwitchManager(self)
+        self.event_manager = EventManager(self.obs, self)
         self.metrics = {}
         self.twitch_snapshot = {}
         self.twitch_stats = {}
         self.server_status = {}
 
         self.build_ui()
+        self.event_manager.changed.connect(self.update_event_dashboard)
+        self.event_manager.emit()
         self.servers.changed.connect(self.update_server_status)
         self.servers.refresh()
         self.obs.status_changed.connect(self.update_obs_status)
@@ -156,6 +162,9 @@ class MainWindow(QMainWindow):
                 self.pages.addWidget(self.wrap_scroll(OBSPage(self.obs)))
             elif name == "Server Manager":
                 self.pages.addWidget(self.wrap_scroll(ServerPage(self.servers)))
+            elif name == "Event Control":
+                self.event_page = EventPage(self.event_manager)
+                self.pages.addWidget(self.wrap_scroll(self.event_page))
             elif name == "Logs":
                 self.pages.addWidget(self.create_logs())
             else:
@@ -225,11 +234,16 @@ class MainWindow(QMainWindow):
         self.event_timer.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         progress = QProgressBar()
+        progress.setRange(0, 86400)
         progress.setValue(0)
+        self.event_progress = progress
+        self.event_phase = QLabel("Event bereit")
+        self.event_phase.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         timer_layout.addWidget(timer_title)
         timer_layout.addWidget(self.event_timer)
         timer_layout.addWidget(progress)
+        timer_layout.addWidget(self.event_phase)
 
         layout.addWidget(timer_card)
 
@@ -290,19 +304,20 @@ class MainWindow(QMainWindow):
 
         buttons = QHBoxLayout()
 
-        for name in [
-            "Start Event",
-            "Pause Event",
-            "Stop Event",
-        ]:
-            button = QPushButton(name)
-            button.setEnabled(False)
-            buttons.addWidget(button)
+        button = QPushButton("Event Control öffnen")
+        button.clicked.connect(lambda: (self.navigation.button(4).setChecked(True), self.pages.setCurrentIndex(4)))
+        buttons.addWidget(button)
 
         layout.addLayout(buttons)
         layout.addStretch()
 
         return page
+
+    def update_event_dashboard(self, data):
+        self.event_timer.setText(format_duration(data["elapsed"]))
+        self.event_progress.setValue(data["elapsed"])
+        phase = PHASES[data["phase"]].title if data["phase"] is not None else {"idle":"Bereit", "completed":"Abgeschlossen", "stopped":"Beendet"}.get(data["status"], "—")
+        self.event_phase.setText(f"{phase} | Automatik: {'AKTIV' if data['armed'] else 'AUS'}")
 
     def create_placeholder(self, name):
         page = QWidget()
@@ -403,17 +418,21 @@ class MainWindow(QMainWindow):
         return page
 
     def closeEvent(self, event):
-        if any(self.servers.running(key) for key in self.servers.specs):
+        if self.event_manager.state["status"] == "running" or any(self.servers.running(key) for key in self.servers.specs):
             answer = QMessageBox.question(
                 self, "Control Center schließen",
                 "Die vom Control Center gestarteten Server werden beendet. "
-                "OBS-Widgets können dadurch ausfallen. Wirklich schließen?",
+                "OBS-Widgets können dadurch ausfallen. Die Szenenautomatik wird deaktiviert; ein laufender Eventtimer bleibt gespeichert. Wirklich schließen?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )
             if answer != QMessageBox.StandardButton.Yes:
                 event.ignore()
                 return
+        if self.event_manager.preview_active:
+            self.event_manager.disable_preview("Control Center wird geschlossen.")
+        self.event_manager.hold("Control Center wird geschlossen.")
+        self.event_manager.timer.stop()
         self.twitch.shutdown()
         self.obs.disconnect_obs()
         self.servers.shutdown()

@@ -1,5 +1,7 @@
 """Loopback-only file server for OBS widgets, without project-wide access."""
 import argparse
+from io import BytesIO
+import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -34,14 +36,27 @@ def handler_for(root, aliases, require_alias=False):
                     file = (file / "index.html").resolve()
                 if not file.is_relative_to(root) or not file.is_file():
                     raise ValueError()
-                stream = file.open("rb")
+                # Do not keep a Windows file handle open while sending mutable
+                # JSON to OBS. A short in-memory snapshot also keeps Content-Length
+                # consistent when the publisher atomically replaces the file.
+                if file.suffix.lower() == ".json":
+                    snapshot = file.read_bytes()
+                    stream = BytesIO(snapshot)
+                    length = len(snapshot)
+                else:
+                    stream = file.open("rb")
+                    try:
+                        length = os.fstat(stream.fileno()).st_size
+                    except OSError:
+                        stream.close()
+                        raise
             except (OSError, ValueError):
                 self.send_error(404)
                 return None
             try:
                 self.send_response(200)
                 self.send_header("Content-Type", self.guess_type(str(file)))
-                self.send_header("Content-Length", str(file.stat().st_size))
+                self.send_header("Content-Length", str(length))
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 return stream

@@ -286,11 +286,17 @@ class OBSManager(QObject):
         self.send([("GetInputVolume", {"inputName": name}), ("GetInputMute", {"inputName": name})], done)
 
     def action(self, request, data, collection):
+        if request in {"StartStream", "StartRecord"} and getattr(self, "preview_mode", False):
+            self.notice.emit("Zuerst den Globalen Testmodus beenden.")
+            return
         # Validate the current collection immediately before writes.
         if collection != EVENT_COLLECTION:
             self.notice.emit("Aktion gesperrt: Silvester-Szenensammlung nicht aktiv.")
             return
         def verified(results):
+            if request in {"StartStream", "StartRecord"} and getattr(self, "preview_mode", False):
+                self.notice.emit("Start blockiert: Globaler Testmodus aktiv.")
+                return
             actual = result_data(results[0])["currentSceneCollectionName"]
             if actual != collection:
                 self.notice.emit("Aktion abgebrochen: Szenensammlung geändert.")
