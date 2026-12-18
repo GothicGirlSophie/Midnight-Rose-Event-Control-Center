@@ -1,0 +1,200 @@
+QWidget {
+    color: #f3e5f1;
+    font-family: "Segoe UI";
+    font-size: 13px;
+}
+
+QFrame#Sidebar {
+    background-color: #190e20;
+    border-right: 1px solid #512344;
+}
+
+QFrame#Card {
+    background-color: #211126;
+    border: 1px solid #71345f;
+    border-radius: 12px;
+}
+
+QLabel#Brand {
+    color: #ff8ed4;
+    font-family: Georgia;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+QLabel#Heading {
+    font-size: 28px;
+    font-weight: bold;
+    color: #f4b3dc;
+}
+
+QLabel#Subtitle {
+    color: #b69abf;
+    font-size: 12px;
+}
+
+QLabel#Metric {
+    font-size: 30px;
+    font-weight: bold;
+    color: #ff9fdb;
+}
+
+QLabel#Timer {
+    font-family: Georgia;
+    font-size: 48px;
+    font-weight: bold;
+    color: #ffc2e8;
+}
+
+QPushButton {
+    background-color: #301735;
+    border: 1px solid #65305b;
+    border-radius: 7px;
+    padding: 11px;
+    color: #f3e5f1;
+}
+
+QPushButton:hover {
+    background-color: #50234d;
+    border-color: #ff79c9;
+}
+
+QPushButton:checked {
+    background-color: #63244f;
+    border-color: #ff79c9;
+}
+
+QPushButton:disabled {
+    color: #77647c;
+    background-color: #1c1420;
+    border-color: #35243b;
+}
+
+QPushButton#Navigation {
+    text-align: left;
+    padding-left: 18px;
+}
+
+QProgressBar {
+    background-color: #130b19;
+    border: 1px solid #512344;
+    border-radius: 5px;
+    min-height: 12px;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0 #7423b8,
+        stop: 1 #ff4ba8
+    );
+    border-radius: 4px;
+}
+
+QStatusBar {
+    background-color: #190e20;
+    color: #b69abf;
+}
+
+QMainWindow, QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget {
+    background-color: #100a14;
+}
+
+QLabel {
+    background-color: transparent;
+}
+
+QPushButton#Navigation {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+
+QPushButton#CompactButton {
+    padding: 7px 10px;
+}
+
+QPlainTextEdit {
+    background-color: #150d1a;
+    border: 1px solid #71345f;
+    border-radius: 7px;
+    color: #e4cbe7;
+    font-family: Consolas;
+    font-size: 12px;
+}
+
+QScrollBar:vertical {
+    background: #170c1c;
+    width: 10px;
+}
+QScrollBar::handle:vertical {
+    background: #71345f;
+    min-height: 25px;
+    border-radius: 4px;
+}
+
+/* OBS Studio Polish */
+QLineEdit, QComboBox {
+    background-color: #170d1d;
+    border: 1px solid #71345f;
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: #f3e5f1;
+    selection-background-color: #75346e;
+}
+QLineEdit:focus, QComboBox:focus {
+    border-color: #ff79c9;
+}
+QComboBox::drop-down {
+    width: 25px;
+    background-color: #321735;
+    border-left: 1px solid #71345f;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+QComboBox QAbstractItemView {
+    background: #211126;
+    color: #f3e5f1;
+    border: 1px solid #71345f;
+    selection-background-color: #75346e;
+    selection-color: #ffffff;
+    padding: 4px;
+    outline: none;
+}
+QLineEdit:disabled, QComboBox:disabled {
+    color: #927d97;
+    background-color: #201527;
+    border-color: #39243f;
+}
+QSlider::groove:horizontal {
+    height: 7px;
+    border-radius: 3px;
+    background: #44233e;
+}
+QSlider::sub-page:horizontal {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+        stop:0 #7b37bd, stop:1 #ff65bc);
+    border-radius: 3px;
+}
+QSlider::handle:horizontal {
+    width: 16px;
+    margin: -5px 0;
+    border: 1px solid #f6b6e4;
+    border-radius: 8px;
+    background: #ff8ed4;
+}
+QSlider::handle:horizontal:disabled {
+    background: #76516e;
+    border: 1px solid #52324c;
+}
+QProgressBar#AudioMeter {
+    border: 1px solid #512344;
+    min-height: 10px;
+    background: #100a14;
+    border-radius: 4px;
+}
+QProgressBar#AudioMeter::chunk {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+        stop:0 #693ca8, stop:0.6 #c752be, stop:1 #ff90cb);
+    border-radius: 3px;
+}

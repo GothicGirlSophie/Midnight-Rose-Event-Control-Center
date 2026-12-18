@@ -1,0 +1,54 @@
+# Python environments, bytecode, builds
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Local IDE and machine settings
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Runtime/private event content (never publish)
+data/
+logs/
+config/
+assets/
+backups/
+Backups/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.json
+*.jsonl
+*.zip
+*.bak
+*.tmp
+*.lock
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
+*credentials*
+*secrets*
+*tokens*
+*password*
+!.gitignore
+
+# Local dependency freeze may contain machine-specific paths.
+# Use the curated public file instead.
+/requirements.txt
